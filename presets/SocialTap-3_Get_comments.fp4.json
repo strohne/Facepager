@@ -1,0 +1,53 @@
+{
+  "name": "3 Get comments",
+  "category": "SocialTap",
+  "type": "preset",
+  "pipeline": null,
+  "description": "Add post links as seed nodes, or select the post nodes from preset 2. Set the <platform> parameter to facebook, instagram, tiktok, x, reddit or youtube. Fetch data.\n\nEach request returns one page of comments, in the order the platform shows them. Increase the maximum pages to get more; fetching stops at the last page. To limit the time range, add the since and until parameters (e.g. 2026-10-01).\n\n**Authorization**\n\nSocialTap returns public data from social media platforms in the same format for every platform. Sign up at https://socialtap.dev/signup/?ref=oss-facepager, copy your API key from the dashboard and enter it into the access token field. Every account starts with free credits, and failed requests are not charged.\n\nDocumentation: https://socialtap.dev/docs/reference/",
+  "module": "Generic",
+  "options": {
+    "auth": "header",
+    "auth_prefix": "",
+    "auth_tokenname": "x-api-key",
+    "auth_type": "API key",
+    "auth_uri": "",
+    "basepath": "https://socialtap.dev",
+    "extension": "",
+    "fileext": "<None>",
+    "filename": "<None>",
+    "format": "json",
+    "headers": {},
+    "key_paging": "page.next_cursor",
+    "nodedata": "data",
+    "objectid": "url",
+    "pages": 1,
+    "paging_stop": null,
+    "paging_type": "key",
+    "param_paging": "cursor",
+    "params": {
+      "<platform>": "tiktok",
+      "url": "<Object ID>"
+    },
+    "proxy": "",
+    "redirect_uri": "",
+    "resource": "/v1/<platform>/comments",
+    "scope": "",
+    "token_uri": "",
+    "verb": "GET"
+  },
+  "speed": 200,
+  "saveheaders": false,
+  "timeout": 30,
+  "maxsize": 5,
+  "columns": [
+    "id",
+    "published_at",
+    "author.username",
+    "text",
+    "metrics.like_count",
+    "metrics.reply_count",
+    "parent_id",
+    "post_id",
+    "url"
+  ]
+}

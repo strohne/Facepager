@@ -1,0 +1,636 @@
+{
+  "openapi": "3.0.0",
+  "x-facepager-module": "Generic",
+  "x-facepager-extract": "data",
+  "x-facepager-objectid": "url",
+  "x-facepager-pagination": {
+    "method": "key",
+    "param": "cursor",
+    "key": "page.next_cursor",
+    "stop": null
+  },
+  "x-facepager-authorization": {
+    "auth_method": "header",
+    "token_name": "x-api-key",
+    "auth_type": "API key",
+    "auth": "header",
+    "auth_tokenname": "x-api-key"
+  },
+  "info": {
+    "title": "SocialTap API",
+    "description": "SocialTap returns public profiles, posts and comments from social media platforms in one schema: the same fields on every platform, null when a platform does not show a value. To access the API, sign up at https://socialtap.dev/signup/?ref=oss-facepager, copy your API key from the dashboard and enter it into Facepager's access token field.",
+    "termsOfService": "https://socialtap.dev/terms/",
+    "version": "1"
+  },
+  "externalDocs": {
+    "url": "https://socialtap.dev/docs/"
+  },
+  "servers": [
+    {
+      "url": "https://socialtap.dev"
+    }
+  ],
+  "paths": {
+    "/v1/{platform}/profile": {
+      "get": {
+        "summary": "A public profile: username, display name, bio, links, verification and follower, following and post counts.",
+        "externalDocs": {
+          "url": "https://socialtap.dev/docs/reference/"
+        },
+        "parameters": [
+          {
+            "name": "platform",
+            "in": "path",
+            "description": "The platform: facebook, instagram, tiktok, x, reddit or youtube. Other platforms are listed at https://socialtap.dev/docs/reference/.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "facebook",
+                "instagram",
+                "tiktok",
+                "x",
+                "reddit",
+                "youtube"
+              ]
+            },
+            "example": "tiktok"
+          },
+          {
+            "name": "handle",
+            "in": "query",
+            "description": "The account: a username (with or without @) or a profile link.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "max_age",
+            "in": "query",
+            "description": "Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live. Same as the Cache-Control: max-age=N header; max_age wins when both are sent.",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The profile.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "$ref": "#components/schema/profile/properties"
+                      }
+                    },
+                    "meta": {
+                      "description": "Request details: platform, credits charged, credits remaining, request ID."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/{platform}/posts": {
+      "get": {
+        "summary": "An account's public posts, newest first, a page at a time: text, media, publish time and view, like, comment and share counts.",
+        "externalDocs": {
+          "url": "https://socialtap.dev/docs/reference/"
+        },
+        "parameters": [
+          {
+            "name": "platform",
+            "in": "path",
+            "description": "The platform: facebook, instagram, tiktok, x, reddit or youtube. Other platforms are listed at https://socialtap.dev/docs/reference/.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "facebook",
+                "instagram",
+                "tiktok",
+                "x",
+                "reddit",
+                "youtube"
+              ]
+            },
+            "example": "tiktok"
+          },
+          {
+            "name": "handle",
+            "in": "query",
+            "description": "The account: a username (with or without @) or a profile link.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Every page costs the same, so a smaller limit makes a walk cost more.",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "description": "page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "since",
+            "in": "query",
+            "description": "Only items at or after this time: RFC 3339 (2026-10-01T12:00:00Z) or a date (2026-10-01, midnight UTC). A newest-first list stops there, so older pages aren't fetched or charged; a list in another order filters each page.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "until",
+            "in": "query",
+            "description": "Only items before this time (exclusive): RFC 3339 or a date (midnight UTC).",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "max_age",
+            "in": "query",
+            "description": "Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live. Same as the Cache-Control: max-age=N header; max_age wins when both are sent.",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A page of posts.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "$ref": "#components/schema/post/properties"
+                        }
+                      }
+                    },
+                    "page": {
+                      "description": "Paging: next_cursor is the cursor parameter for the next page; null at the end.",
+                      "type": "object",
+                      "properties": {
+                        "has_more": {
+                          "description": "True when another page exists; then next_cursor is set. An empty page with has_more true is not the end."
+                        },
+                        "next_cursor": {
+                          "description": "Pass as cursor, with the same other parameters, to get the next page; null at the end."
+                        },
+                        "next_cursor_expires_at": {
+                          "description": "When next_cursor stops working, RFC 3339 UTC; null at the end."
+                        },
+                        "end_reason": {
+                          "description": "Why the walk ended; null while has_more is true. end: the list ended or reached since/until. platform_limit: the platform serves no more pages though the list goes on. max_pages: SocialTap's cap per walk. New values may be added."
+                        }
+                      }
+                    },
+                    "meta": {
+                      "description": "Request details: platform, credits charged, credits remaining, request ID."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/{platform}/comments": {
+      "get": {
+        "summary": "A post's public comments, a page at a time: author, text, publish time, like and reply counts.",
+        "externalDocs": {
+          "url": "https://socialtap.dev/docs/reference/"
+        },
+        "parameters": [
+          {
+            "name": "platform",
+            "in": "path",
+            "description": "The platform: facebook, instagram, tiktok, x, reddit or youtube. Other platforms are listed at https://socialtap.dev/docs/reference/.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "facebook",
+                "instagram",
+                "tiktok",
+                "x",
+                "reddit",
+                "youtube"
+              ]
+            },
+            "example": "tiktok"
+          },
+          {
+            "name": "url",
+            "in": "query",
+            "description": "A link to a post, video, reel or tweet, as you copy it from the platform.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Every page costs the same, so a smaller limit makes a walk cost more.",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "description": "page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "since",
+            "in": "query",
+            "description": "Only items at or after this time: RFC 3339 (2026-10-01T12:00:00Z) or a date (2026-10-01, midnight UTC). A newest-first list stops there, so older pages aren't fetched or charged; a list in another order filters each page.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "until",
+            "in": "query",
+            "description": "Only items before this time (exclusive): RFC 3339 or a date (midnight UTC).",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "max_age",
+            "in": "query",
+            "description": "Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live. Same as the Cache-Control: max-age=N header; max_age wins when both are sent.",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A page of comments.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "$ref": "#components/schema/comment/properties"
+                        }
+                      }
+                    },
+                    "page": {
+                      "description": "Paging: next_cursor is the cursor parameter for the next page; null at the end.",
+                      "type": "object",
+                      "properties": {
+                        "has_more": {
+                          "description": "True when another page exists; then next_cursor is set. An empty page with has_more true is not the end."
+                        },
+                        "next_cursor": {
+                          "description": "Pass as cursor, with the same other parameters, to get the next page; null at the end."
+                        },
+                        "next_cursor_expires_at": {
+                          "description": "When next_cursor stops working, RFC 3339 UTC; null at the end."
+                        },
+                        "end_reason": {
+                          "description": "Why the walk ended; null while has_more is true. end: the list ended or reached since/until. platform_limit: the platform serves no more pages though the list goes on. max_pages: SocialTap's cap per walk. New values may be added."
+                        }
+                      }
+                    },
+                    "meta": {
+                      "description": "Request details: platform, credits charged, credits remaining, request ID."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schema": {
+      "profile": {
+        "properties": {
+          "approximate_fields": {
+            "description": "JSON paths of values rounded by the platform or parsed from display text (metrics.follower_count). A list path (external_links) means the list may be incomplete. [] when all exact."
+          },
+          "avatar_url": {
+            "description": "Profile picture URL (largest available). Platform CDN URLs can expire within hours."
+          },
+          "banner_url": {
+            "description": "Header or cover image URL."
+          },
+          "bio": {
+            "description": "Profile bio, channel description or page about text; null when empty or not exposed."
+          },
+          "category": {
+            "description": "Platform category label (e.g. Musician, Media & Entertainment), as shown; not normalized. Often set only for business or creator accounts."
+          },
+          "country_code": {
+            "description": "ISO 3166-1 alpha-2 country the platform states for the account."
+          },
+          "created_at": {
+            "description": "Account creation or join date, RFC 3339 UTC (some platforms give only the day: see approximate_fields)."
+          },
+          "display_name": {
+            "description": "Display name, channel title or page name; null when empty or not exposed."
+          },
+          "external_links": {
+            "description": "Links in the bio or channel links; [] if none or not exposed."
+          },
+          "id": {
+            "description": "Platform-native account ID (string), exactly as the platform writes it, its prefix included."
+          },
+          "is_private": {
+            "description": "True when the account's posts are not public."
+          },
+          "is_verified": {
+            "description": "Platform verification badge; null where the platform has no badge."
+          },
+          "location": {
+            "description": "Self-declared location text."
+          },
+          "metrics": {
+            "description": "Counts at fetch time; null = not shown, 0 = zero.",
+            "type": "object",
+            "properties": {
+              "follower_count": {
+                "description": "Followers or subscribers."
+              },
+              "following_count": {
+                "description": "Accounts this profile follows."
+              },
+              "post_count": {
+                "description": "Posts or videos as the platform counts them on the profile (for a private account, posts the caller cannot see)."
+              },
+              "total_like_count": {
+                "description": "Likes received across all of the profile's posts (not likes given)."
+              },
+              "total_view_count": {
+                "description": "Lifetime views across all of the profile's posts."
+              }
+            }
+          },
+          "platform": {
+            "description": "Platform ID (tiktok, youtube, …)."
+          },
+          "type": {
+            "description": "Coarse account kind, as the platform labels it; unknown when it does not. New values may be added; treat unknown values as unknown."
+          },
+          "unknown_fields": {
+            "description": "JSON paths of lists whose [] means unknown, not none (a source that cannot see them). [] when every list is known."
+          },
+          "url": {
+            "description": "Canonical profile URL."
+          },
+          "username": {
+            "description": "Handle without the @; null when the account has none."
+          }
+        }
+      },
+      "post": {
+        "properties": {
+          "approximate_fields": {
+            "description": "JSON paths of values rounded by the platform or parsed from display text. A list path (external_links) means the list may be incomplete. [] when all exact."
+          },
+          "author": {
+            "description": "The posting account. For a deleted account, or a credit that is no account (a radio show), id and username are null and display_name is the platform's label or name. Every field is null where the platform records no account for the post.",
+            "type": "object",
+            "properties": {
+              "avatar_url": {
+                "description": "Profile picture URL. Platform CDN URLs can expire within hours."
+              },
+              "display_name": {
+                "description": "Display name shown on the profile."
+              },
+              "id": {
+                "description": "Platform-native account ID; null when only the handle is known."
+              },
+              "is_verified": {
+                "description": "Platform verification badge; null where the platform has no badge."
+              },
+              "url": {
+                "description": "Canonical profile URL."
+              },
+              "username": {
+                "description": "Handle without the @; null when the account has none."
+              }
+            }
+          },
+          "duration_ms": {
+            "description": "Length of the primary video or audio in milliseconds; null for other posts."
+          },
+          "hashtags": {
+            "description": "Hashtags without #, case kept; [] if none."
+          },
+          "id": {
+            "description": "Platform-native post ID (string; Instagram shortcode, Reddit with its t3_ prefix)."
+          },
+          "is_nsfw": {
+            "description": "Marked adult or sensitive by the platform."
+          },
+          "is_pinned": {
+            "description": "Pinned to the author's profile."
+          },
+          "is_sponsored": {
+            "description": "Labeled as a paid partnership or branded content."
+          },
+          "language": {
+            "description": "BCP-47 language of text, when the platform states it."
+          },
+          "link_url": {
+            "description": "The page the post links to: a link post's target, a pin's destination, or the page its link card or link sticker opens; null when it links to none."
+          },
+          "media": {
+            "description": "Attachments in display order (carousel items); [] for text posts."
+          },
+          "mentions": {
+            "description": "Mentioned or tagged usernames without @; [] if none."
+          },
+          "metrics": {
+            "description": "Counts at fetch time; null = not shown, 0 = zero.",
+            "type": "object",
+            "properties": {
+              "comment_count": {
+                "description": "Comments and replies."
+              },
+              "like_count": {
+                "description": "Likes, hearts, total reactions or upvotes; never negative. Null when hidden by the owner."
+              },
+              "quote_count": {
+                "description": "Quote posts."
+              },
+              "repost_count": {
+                "description": "Reposts, retweets or reshares."
+              },
+              "save_count": {
+                "description": "Saves, bookmarks or favorites."
+              },
+              "share_count": {
+                "description": "Shares or sends (not reposts)."
+              },
+              "view_count": {
+                "description": "Views or plays."
+              }
+            }
+          },
+          "platform": {
+            "description": "Platform ID (tiktok, youtube, …)."
+          },
+          "platform_type": {
+            "description": "The platform's own product label, lowercase (reel, short, story, live, tweet, …)."
+          },
+          "published_at": {
+            "description": "When the post went public, RFC 3339 UTC."
+          },
+          "text": {
+            "description": "Caption, description or body as plain text."
+          },
+          "thumbnail_url": {
+            "description": "Cover or poster image URL."
+          },
+          "title": {
+            "description": "Headline (YouTube title, Reddit title); null on caption-only platforms."
+          },
+          "type": {
+            "description": "Normalized content shape. New values may be added; treat unknown values as other."
+          },
+          "unknown_fields": {
+            "description": "JSON paths of lists whose [] means unknown, not none (a source that cannot see them). [] when every list is known."
+          },
+          "url": {
+            "description": "Canonical post URL."
+          }
+        }
+      },
+      "comment": {
+        "properties": {
+          "approximate_fields": {
+            "description": "JSON paths of values rounded by the platform or parsed from display text. A list path (external_links) means the list may be incomplete. [] when all exact."
+          },
+          "author": {
+            "description": "The commenting account. For a deleted account, id and username are null and display_name is the platform's label.",
+            "type": "object",
+            "properties": {
+              "avatar_url": {
+                "description": "Profile picture URL. Platform CDN URLs can expire within hours."
+              },
+              "display_name": {
+                "description": "Display name shown on the profile."
+              },
+              "id": {
+                "description": "Platform-native account ID; null when only the handle is known."
+              },
+              "is_verified": {
+                "description": "Platform verification badge; null where the platform has no badge."
+              },
+              "url": {
+                "description": "Canonical profile URL."
+              },
+              "username": {
+                "description": "Handle without the @; null when the account has none."
+              }
+            }
+          },
+          "edited_at": {
+            "description": "When the comment was last edited, RFC 3339 UTC; null when never edited or when the platform marks edits without a time (see is_edited)."
+          },
+          "id": {
+            "description": "Platform-native comment ID (string), exactly as the platform writes it, its prefix included."
+          },
+          "is_by_post_author": {
+            "description": "Written by the post's author (the creator's own comment, marked as such by the platform)."
+          },
+          "is_edited": {
+            "description": "The comment was edited after posting (the platform's edited mark); null when the platform does not say."
+          },
+          "is_liked_by_author": {
+            "description": "Liked or hearted by the post's author."
+          },
+          "is_pinned": {
+            "description": "Pinned by the post's author."
+          },
+          "metrics": {
+            "description": "Counts at fetch time; null = not shown, 0 = zero.",
+            "type": "object",
+            "properties": {
+              "like_count": {
+                "description": "Likes or upvotes; never negative."
+              },
+              "reply_count": {
+                "description": "Direct replies."
+              }
+            }
+          },
+          "parent_id": {
+            "description": "ID of the comment this replies to; null for top-level comments."
+          },
+          "platform": {
+            "description": "Platform ID (tiktok, youtube, …)."
+          },
+          "post_id": {
+            "description": "ID of the post commented on (equals post.id)."
+          },
+          "published_at": {
+            "description": "When the comment was posted, RFC 3339 UTC. From a relative time (\"3 weeks ago\"), the latest time it allows (the fetch time minus that amount), listed in approximate_fields."
+          },
+          "text": {
+            "description": "Comment body as plain text."
+          },
+          "unknown_fields": {
+            "description": "JSON paths of lists whose [] means unknown, not none (a source that cannot see them). [] when every list is known."
+          },
+          "url": {
+            "description": "Permalink, when the platform has one."
+          }
+        }
+      }
+    }
+  }
+}
